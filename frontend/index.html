@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Media Localization Factory</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for modern visuals -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=20260628_2106">
+</head>
+<body>
+    <!-- Background elements for Glassmorphism depth -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                    <h1>AI Media</h1>
+                    <p>Localization Factory</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator connected" id="ollama-status-indicator">
+                    <i class="fa-solid fa-circle"></i> Ollama: Đang kết nối
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="app-main-grid">
+            <!-- Left Panel: Input & Control Panel -->
+            <section class="panel-card glassmorphic" id="control-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Cấu hình Dự án</h2>
+                </div>
+                
+                <form id="localize-form" class="control-form">
+                    <!-- URL Input -->
+                    <div class="form-group">
+                        <label for="video-url">Liên kết Video (Douyin, TikTok, YouTube...)</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-link"></i>
+                            <input type="text" id="video-url" placeholder="https://www.douyin.com/video/..." required>
+                        </div>
+                    </div>
+
+                    <!-- Grid Layout for options -->
+                    <div class="form-row">
+                        <!-- Target Language -->
+                        <div class="form-group col">
+                            <label for="target-lang">Ngôn ngữ đích</label>
+                            <select id="target-lang">
+                                <option value="vi" selected>Tiếng Việt (Vietnamese)</option>
+                                <option value="en">Tiếng Anh (English)</option>
+                                <option value="ja">Tiếng Nhật (Japanese)</option>
+                                <option value="ko">Tiếng Hàn (Korean)</option>
+                            </select>
+                        </div>
+
+                        <!-- Speaker Voice Gender -->
+                        <div class="form-group col">
+                            <label for="voice-gender">Giọng đọc</label>
+                            <select id="voice-gender">
+                                <option value="female" selected>Nữ (Female Voice)</option>
+                                <option value="male">Nam (Male Voice)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <!-- TTS Engine -->
+                        <div class="form-group col">
+                            <label for="tts-engine">Engine lồng tiếng</label>
+                            <select id="tts-engine">
+                                <option value="chattts" selected>Offline ChatTTS (Tự nhiên & Clone)</option>
+                                <option value="piper">Offline Piper-TTS (Giọng Việt có dấu)</option>
+                                <option value="edge-tts">Online Edge-TTS (Nhẹ & Miễn phí)</option>
+                            </select>
+                        </div>
+
+                        <!-- ChatTTS Seed -->
+                        <div class="form-group col" id="chattts-seed-group">
+                            <label for="chattts-seed">Mã giọng (Voice Seed)</label>
+                            <input type="number" id="chattts-seed" value="2222" min="1" step="1" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: #fff; padding: 10px 12px; font-family: inherit; font-size: 0.9rem; width: 100%;">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <!-- Ollama Model Select -->
+                        <div class="form-group col">
+                            <label for="ollama-model">Mô hình Ollama (Offline)</label>
+                            <select id="ollama-model">
+                                <option value="" disabled selected>Đang tải danh sách...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 5px; margin-bottom: 5px;">
+                        <!-- Burn Subtitle Switch -->
+                        <div class="form-group col checkbox-group" style="justify-content: flex-start; align-items: center;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="burn-subtitles" checked>
+                                <span class="slider"></span>
+                                <span class="label-text">Nhúng phụ đề cứng</span>
+                            </label>
+                        </div>
+                        
+                        <!-- Mirror Video Switch -->
+                        <div class="form-group col checkbox-group" style="justify-content: flex-start; align-items: center;">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mirror-video">
+                                <span class="slider"></span>
+                                <span class="label-text">Đảo gương video (Mirror)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <!-- Douyin Cookie Input -->
+                        <div class="form-group col-12" id="douyin-cookie-group" style="margin-top: 5px; width: 100%;">
+                            <label for="douyin-cookie">Cookie Douyin (Tùy chọn - Nhập document.cookie nếu tải lỗi)</label>
+                            <input type="text" id="douyin-cookie" placeholder="Dán document.cookie của bạn tại đây..." style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: #fff; padding: 10px 12px; font-family: inherit; font-size: 0.9rem; width: 100%;">
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary" id="btn-submit">
+                        <span>Bắt đầu Bản địa hóa</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Processing Progress Monitor (Hidden by default) -->
+                <div class="progress-monitor hidden" id="progress-monitor">
+                    <div class="divider"></div>
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-circle-notch fa-spin"></i> Trạng thái Xử lý</h2>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+                        <span class="progress-percentage" id="progress-percent">0%</span>
+                    </div>
+                    
+                    <div class="current-step" id="current-step-text">Khởi tạo...</div>
+
+                    <!-- Steps Timeline -->
+                    <ul class="steps-timeline" id="steps-timeline">
+                        <li class="step-item" id="step-download">
+                            <span class="step-dot"><i class="fa-solid fa-download"></i></span>
+                            <span class="step-label">Tải Video & Metadata</span>
+                        </li>
+                        <li class="step-item" id="step-preprocess">
+                            <span class="step-dot"><i class="fa-solid fa-file-audio"></i></span>
+                            <span class="step-label">Tách luồng Audio/Video</span>
+                        </li>
+                        <li class="step-item" id="step-transcribe">
+                            <span class="step-dot"><i class="fa-solid fa-quote-left"></i></span>
+                            <span class="step-label">Nhận diện Giọng nói (Whisper)</span>
+                        </li>
+                        <li class="step-item" id="step-translate">
+                            <span class="step-dot"><i class="fa-solid fa-language"></i></span>
+                            <span class="step-label">Dịch & Địa phương hóa (Ollama)</span>
+                        </li>
+                        <li class="step-item" id="step-voice">
+                            <span class="step-dot"><i class="fa-solid fa-volume-high"></i></span>
+                            <span class="step-label">Sinh giọng nói AI & Đồng bộ</span>
+                        </li>
+                        <li class="step-item" id="step-render">
+                            <span class="step-dot"><i class="fa-solid fa-clapperboard"></i></span>
+                            <span class="step-label">Trộn âm & Render Video MP4</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bookmarklet Automation Tool -->
+                <div class="bookmarklet-box" style="margin-top: 20px; padding: 15px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                    <div class="panel-header" style="padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); min-height: auto;">
+                        <h3 style="font-size: 0.95rem; margin: 0; color: #fff; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-wand-magic-sparkles" style="color: #00F2FE;"></i> Tự động hóa Douyin (Không Cookie)</h3>
+                    </div>
+                    <p style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 10px; line-height: 1.4; color: #ccc;">
+                        Kéo nút dưới đây thả vào <b>Thanh dấu trang (Bookmark Bar)</b> của trình duyệt. Khi đang xem video trên Douyin, chỉ cần click nút này để tự động gửi video kèm Cookie về hệ thống!
+                    </p>
+                    <div style="display: flex; justify-content: center; margin: 12px 0;">
+                        <a id="bookmarklet-btn" href="#" class="btn btn-secondary" style="background: linear-gradient(135deg, #FF0050, #00F2FE); color: #fff; border: none; border-radius: 20px; padding: 8px 16px; font-size: 0.85rem; font-weight: bold; text-decoration: none; cursor: grab; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);" onclick="if(this.href.startsWith('#')){ event.preventDefault(); alert('Hãy kéo nút này thả vào thanh dấu trang (Bookmarks Bar) của bạn, không click trực tiếp!'); }">
+                            <i class="fa-solid fa-bookmark"></i> Dịch Video Douyin
+                        </a>
+                    </div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; text-align: center; color: #aaa;">
+                        <i class="fa-solid fa-circle-info"></i> Mẹo: Nhấn phím <b>Ctrl + Shift + B</b> để hiện thanh dấu trang.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Results & Player -->
+            <section class="panel-card glassmorphic" id="results-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-film"></i> Studio Kết quả</h2>
+                </div>
+
+                <!-- Empty State (Shown before any action) -->
+                <div class="empty-state" id="empty-results">
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-video-slash"></i>
+                    </div>
+                    <h3>Chưa có video được xử lý</h3>
+                    <p>Nhập liên kết video ở bảng bên trái và chọn bắt đầu để tạo video bản địa hóa bằng AI.</p>
+                </div>
+
+                <!-- Result Content (Hidden by default) -->
+                <div class="result-content hidden" id="result-content">
+                    <div class="video-players-grid">
+                        <!-- Left: Original Video -->
+                        <div class="video-container">
+                            <div class="video-title">Video gốc</div>
+                            <video id="player-original" controls preload="metadata"></video>
+                        </div>
+                        
+                        <!-- Right: Localized Video -->
+                        <div class="video-container">
+                            <div class="video-title">Sản phẩm Bản địa hóa</div>
+                            <video id="player-localized" controls preload="metadata"></video>
+                        </div>
+                    </div>
+
+                    <!-- Metadata & Download Actions -->
+                    <div class="meta-and-actions">
+                        <div class="video-meta">
+                            <h3 id="result-video-title">Tiêu đề Video</h3>
+                            <p id="result-video-author">Tác giả: Unknown</p>
+                        </div>
+                        <div class="action-buttons">
+                            <a id="btn-download-video" class="btn btn-secondary" download>
+                                <i class="fa-solid fa-download"></i> Tải Video MP4
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- QC AI Report Card -->
+                    <div class="qc-report-card">
+                        <div class="qc-header">
+                            <h3><i class="fa-solid fa-shield-halved"></i> Báo cáo Đánh giá Chất lượng AI (QC Report)</h3>
+                        </div>
+                        <div class="qc-scores">
+                            <div class="score-item">
+                                <div class="score-circle" id="qc-score-translation">92</div>
+                                <span class="score-label">Độ chính xác Dịch</span>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-circle" id="qc-score-readability">90</div>
+                                <span class="score-label">Mượt mà & Tự nhiên</span>
+                            </div>
+                            <div class="score-item">
+                                <div class="score-circle" id="qc-score-timing">95</div>
+                                <span class="score-label">Khớp thời gian</span>
+                            </div>
+                        </div>
+                        <div class="qc-feedback">
+                            <strong>Nhận xét từ AI:</strong>
+                            <p id="qc-feedback-text">...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Project History Section -->
+        <section class="panel-card glassmorphic margin-top" id="history-panel">
+            <div class="panel-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử Dự án đã xử lý</h2>
+            </div>
+            <div class="history-list-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Tên Video</th>
+                            <th>Nền tảng</th>
+                            <th>Thời lượng</th>
+                            <th>Ngôn ngữ</th>
+                            <th>Trạng thái</th>
+                            <th>Thời gian</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Đang tải lịch sử...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script src="js/app.js?v=20260628_2106"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,35 @@
+# Environment & Secrets
+.env
+*.env.local
+*.env.*.local
+
+# Logs
+*.log
+app.log
+
+# Storage & Temporary Files
+storage/
+backend/storage/
+*.mp4
+*.mp3
+*.wav
+*.m4a
+temp_cookies.txt
+cookies.txt
+
+# Python Virtual Environments & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+venv/
+env/
+ENV/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

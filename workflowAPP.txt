@@ -1,0 +1,454 @@
+Nếu mục tiêu của bạn là xây dựng một "AI Media Localization Factory" có thể tự động lấy video từ nền tảng nguồn, dịch sang nhiều ngôn ngữ, tạo voice-over mới và xuất file MP4 hoàn chỉnh, thì workflow nên được thiết kế như một dây chuyền sản xuất nội dung chuyên nghiệp.
+
+Lưu ý: chỉ thực hiện với nội dung bạn có quyền sử dụng hoặc được phép xử lý theo điều khoản của nền tảng và chủ sở hữu nội dung.
+
+1. Tổng quan kiến trúc
+Nguồn Video
+      ↓
+Video Collector
+      ↓
+Video Processing
+      ↓
+Speech To Text
+      ↓
+Translation Engine
+      ↓
+Voice Generation
+      ↓
+Lip Sync (Optional)
+      ↓
+Video Rendering
+      ↓
+Quality Control
+      ↓
+Export MP4
+      ↓
+Cloud Storage
+      ↓
+Publishing System
+2. Module 1: Video Collector
+Nhiệm vụ
+
+Tự động thu thập video từ:
+
+Douyin
+TikTok
+YouTube Shorts
+Instagram Reels
+Facebook Reels
+Input
+{
+  "platform": "douyin",
+  "url": "https://..."
+}
+Output
+{
+  "video.mp4": "...",
+  "metadata": {
+      "title": "...",
+      "author": "...",
+      "duration": 60
+  }
+}
+Thành phần
+Downloader Service
+
+Ví dụ:
+
+yt-dlp
+Playwright
+Puppeteer
+
+Nhiệm vụ:
+
+tải video
+lấy thumbnail
+lấy caption
+lấy hashtag
+3. Module 2: Video Preprocessing
+
+Sau khi tải:
+
+video.mp4
+
+Tách:
+
+audio.wav
+video_no_audio.mp4
+
+Sử dụng:
+
+ffmpeg
+moviepy
+
+Output:
+
+audio.wav
+4. Module 3: Speech Recognition
+Chuyển giọng nói thành văn bản
+
+Input:
+
+audio.wav
+
+Output:
+
+{
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.2,
+      "text": "你好大家好"
+    }
+  ]
+}
+
+Có thể dùng:
+
+Whisper
+Faster-Whisper
+
+Workflow:
+
+Audio
+ ↓
+ASR
+ ↓
+Transcript
+5. Module 4: Speaker Detection
+
+Xác định:
+
+Người A
+Người B
+Người C
+
+Output:
+
+{
+  "speaker": "A",
+  "start": 0,
+  "end": 4
+}
+
+Giúp:
+
+clone đúng giọng
+lồng tiếng đa nhân vật
+6. Module 5: Translation Engine
+AI dịch
+
+Ví dụ:
+
+Tiếng Trung
+↓
+Tiếng Việt
+↓
+Tiếng Anh
+↓
+Tiếng Nhật
+↓
+Tiếng Hàn
+
+Output:
+
+{
+  "vi": "...",
+  "en": "...",
+  "ja": "...",
+  "ko": "..."
+}
+Prompt
+Translate naturally.
+
+Keep:
+- emotion
+- humor
+- context
+
+Do not translate literally.
+7. Module 6: Content Adaptation
+
+Đây là bước rất quan trọng.
+
+Không dịch từng chữ.
+
+Ví dụ:
+
+Douyin Chinese Joke
+
+↓
+
+Vietnamese version
+
+↓
+
+English version
+
+Phải:
+
+giữ cảm xúc
+giữ punchline
+địa phương hóa
+
+Workflow:
+
+Transcript
+ ↓
+LLM
+ ↓
+Localized Script
+8. Module 7: Voice Generation
+
+Input:
+
+{
+  "language": "vi",
+  "text": "..."
+}
+
+Output:
+
+voice_vi.wav
+Các loại voice
+Loại 1
+
+TTS thông thường
+
+Male
+Female
+Loại 2
+
+Voice Clone
+
+Clone giọng người nói.
+
+Workflow:
+
+Original Voice
+ ↓
+Voice Cloning
+ ↓
+Vietnamese Voice
+9. Module 8: Emotion Transfer
+
+Để giọng không bị robot.
+
+Ví dụ:
+
+Vui vẻ
+Tức giận
+Khóc
+Ngạc nhiên
+
+Output:
+
+{
+  "emotion": "happy",
+  "intensity": 0.8
+}
+
+Voice AI sẽ đọc đúng cảm xúc.
+
+10. Module 9: Lip Sync (Tuỳ chọn)
+
+Nếu người trong video nói trực diện camera.
+
+Workflow:
+
+Original Face
+ ↓
+Generated Voice
+ ↓
+Lip Sync AI
+ ↓
+New Mouth Movement
+
+Output:
+
+video_lipsync.mp4
+11. Module 10: Subtitle Generation
+
+Sinh:
+
+Vietnamese Subtitle
+English Subtitle
+Japanese Subtitle
+
+Output:
+
+vi.srt
+en.srt
+ja.srt
+12. Module 11: Subtitle Burn-In
+
+Nhúng phụ đề vào video.
+
+Output:
+
+video_vi_sub.mp4
+
+hoặc
+
+video_en_sub.mp4
+13. Module 12: Audio Mixing
+
+Ghép:
+
+Voice AI
++
+Background Music
++
+Sound Effect
+
+Workflow:
+
+Voice Track
++
+Music Track
++
+Effect Track
+ ↓
+Mixer
+ ↓
+Final Audio
+14. Module 13: Video Rendering
+
+Tạo video cuối.
+
+Input:
+
+Video
+Voice
+Subtitle
+Music
+
+Output:
+
+final_vi.mp4
+final_en.mp4
+final_ja.mp4
+final_ko.mp4
+15. Module 14: Quality Control AI
+
+Kiểm tra:
+
+Sync
+Audio lệch hình?
+Translation
+Dịch sai nghĩa?
+Voice
+Robot?
+Subtitle
+Lỗi chính tả?
+
+AI sẽ chấm điểm:
+
+{
+  "translation": 95,
+  "voice": 90,
+  "subtitle": 98
+}
+16. Module 15: Export System
+
+Cấu trúc thư mục:
+
+project/
+│
+├── source/
+│   └── original.mp4
+│
+├── transcript/
+│   ├── zh.json
+│   └── vi.json
+│
+├── audio/
+│   ├── vi.wav
+│   ├── en.wav
+│   └── ja.wav
+│
+├── subtitle/
+│   ├── vi.srt
+│   ├── en.srt
+│   └── ja.srt
+│
+├── render/
+│   ├── final_vi.mp4
+│   ├── final_en.mp4
+│   ├── final_ja.mp4
+│   └── final_ko.mp4
+│
+└── logs/
+17. Workflow hoàn chỉnh
+Douyin URL
+    ↓
+Download Video
+    ↓
+Extract Audio
+    ↓
+Whisper STT
+    ↓
+Speaker Detection
+    ↓
+Translate
+    ↓
+Localization
+    ↓
+Voice Generation
+    ↓
+Emotion Transfer
+    ↓
+Lip Sync
+    ↓
+Subtitle Creation
+    ↓
+Audio Mixing
+    ↓
+Render MP4
+    ↓
+QC Check
+    ↓
+Export
+Phiên bản mở rộng giống công ty media AI
+
+Nếu mở rộng như một "nhà máy nội dung AI" để nuôi nhiều kênh YouTube/TikTok, bạn nên thêm:
+
+Scheduler
+↓
+Crawler
+↓
+Download
+↓
+AI Translation
+↓
+Voice Clone
+↓
+Render
+↓
+Thumbnail AI
+↓
+SEO Title AI
+↓
+Description AI
+↓
+Upload YouTube
+↓
+Analytics Dashboard
+
+Khi đó chỉ cần nhập:
+
+https://douyin.com/video/xxxxx
+
+Hệ thống có thể tự động tạo:
+
+1 video tiếng Việt
+1 video tiếng Anh
+1 video tiếng Nhật
+1 video tiếng Hàn
+subtitle cho từng ngôn ngữ
+thumbnail tương ứng
+tiêu đề SEO
+mô tả
+hashtag
+
+và xuất toàn bộ dưới dạng MP4 sẵn sàng đăng tải.
